@@ -1,0 +1,87 @@
+{
+	"$comment": "Regex rewrites of Steam's sp.js applied by Millennium before Steam loads it. Patterns use Rust regex syntax (no backreferences or lookaround); minified identifiers may contain $, hence [\\w$]+. Each 'find' scopes a region; 'transforms' run inside it. Keep all of this small: Millennium 3.6 hands the patch list to steamwebhelper through a pipe before starting it, and a list over ~4 KB blocks that write, so Steam never opens (check-patches enforces a budget). For the same reason the patches call the plugin through the short window.__ssrt alias. Run `npm run check-patches` after a Steam update.",
+	"patches": [
+		{
+			"id": "sort-comparator",
+			"file": "\\bsp\\.js$",
+			"find": "return\\([^)]+\\)=>[\\w$]+&&[\\w$]+\\([^)]+\\)\\|\\|[\\w$.]+\\.CompareSortAs\\([^)]+\\)",
+			"transforms": [{ "match": "return(.+)", "replace": "return window.__ssrt?.getComparator?.(arguments[0])||(\\1)" }]
+		},
+		{
+			"id": "sort-options",
+			"file": "\\bsp\\.js$",
+			"find": "label:[\\w$]+\\([\\w$]+\\)\\}\\)\\)\\}function [\\w$]+\\([\\w$]+\\)\\{return [\\w$]+\\.useMemo",
+			"transforms": [{ "match": "\\)\\}function", "replace": ").concat(window.__ssrt?.getSortOptions?.()??[])}function" }]
+		},
+		{
+			"id": "sort-label",
+			"file": "\\bsp\\.js$",
+			"find": "\"#Library_SortBySteamReview\"\\)\\}\\}",
+			"transforms": [{ "match": "\\}\\}", "replace": ";default:return window.__ssrt?.getSortLabel?.(arguments[0])}}" }]
+		},
+		{
+			"id": "grid-section-name",
+			"file": "\\bsp\\.js$",
+			"find": "default:[^\"]+\"Unknown sort type in ComputeChildSectionName",
+			"transforms": [
+				{ "match": "^default:", "replace": "default:if(arguments[1]>=1e4)return window.__ssrt?.getSectionName?.(arguments[0],arguments[1])??\"\";" }
+			]
+		},
+		{
+			"id": "app-context-menu",
+			"file": "\\bsp\\.js$",
+			"find": "\\(0,[\\w$]+\\.jsx\\)\\([\\w$.]+,\\{onSelected:\\(\\)=>this\\.AddToFavorites.+?BuildManageSubmenu\\([^)]+\\)",
+			"transforms": [
+				{
+					"match": "^(\\(0,([\\w$]+)\\.jsx\\)\\(([\\w$.]+),.+?\\(([\\w$.]+),\\{label:.+BuildManageSubmenu\\(([\\w$]+).*)",
+					"replace": "\\1,(0,\\2.jsx)(window.__ssrt?.SortPropsMenuItem??(()=>null),{rgApps:\\5,MenuItem:\\3,SubMenu:\\4})"
+				}
+			]
+		},
+		{
+			"id": "app-page-button",
+			"file": "\\bsp\\.js$",
+			"find": "\\(0,[\\w$]+\\.jsx\\)\\([\\w$]+,\\{overview:[\\w$]+,details:this\\.props\\.details\\}\\),!.+?\\([\\w$]+\\(\\)\\.MenuButton",
+			"transforms": [
+				{
+					"match": "^(\\(0,([\\w$]+)\\.jsx\\)\\([\\w$]+,\\{overview:([\\w$]+),[^}]+\\}\\),)(.+\\(([\\w$]+)\\(\\)\\.MenuButton)",
+					"replace": "\\1(0,\\2.jsx)(window.__ssrt?.AppPageButton??(()=>null),{overview:\\3,menuButtonClassName:\\5().MenuButton}),\\4"
+				}
+			]
+		},
+		{
+			"id": "game-list-sort",
+			"file": "\\bsp\\.js$",
+			"find": "=[\\w$]+\\.visibleApps\\.filter\\([^)]+\\);if\\([\\w$]+\\.length==0\\)continue",
+			"transforms": [{ "match": "^=(([\\w$]+)[^;]+)", "replace": "=(window.__ssrt?.sortGameListApps?.(\\2,\\1)??\\1)" }]
+		},
+		{
+			"id": "game-list-sort-button",
+			"file": "\\bsp\\.js$",
+			"find": "\\(0,[\\w$]+\\.jsx\\)\\([\\w$.]+,\\{[^{]+?\"#GameList_View_SortByRecent\",className:\\(0,[\\w$.]+\\)\\([\\w$]+\\(\\)",
+			"transforms": [
+				{
+					"match": "^(\\(0,([\\w$]+)\\.jsx\\)\\(([\\w$.]+),.+\\(([\\w$]+)\\(\\))",
+					"replace": "(0,\\2.jsx)(window.__ssrt?.GameListSortButton??(()=>null),{Tooltip:\\3,classNames:\\4()}),\\1"
+				}
+			]
+		},
+		{
+			"id": "game-list-row-drop",
+			"file": "\\bsp\\.js$",
+			"find": "\\([\\w$]+\\.[\\w$]+,\\{strCollectionId:[\\w$]+,className:[\\w$]+,strEligible",
+			"transforms": [{ "match": "^\\(([\\w$]+)\\.([\\w$]+),", "replace": "(window.__ssrt?.rowDropTarget?.(\\1.\\2,\\1)??\\1.\\2," }]
+		},
+		{
+			"id": "collection-context-menu",
+			"file": "\\bsp\\.js$",
+			"find": "[\\w$]+\\.bIsDeletable&&\\(0,[^\"]+\"#CollectionAction_Delete\".+?AllCollections\"\\)\\}\\)\\]",
+			"transforms": [
+				{
+					"match": "^(([\\w$]+)\\.bIsDeletable&&\\(0,([\\w$]+)\\.jsx\\)\\(([\\w$.]+),.+)\\]",
+					"replace": "\\1,(0,\\3.jsx)(window.__ssrt?.CollectionMenuItem??(()=>null),{strCollectionId:\\2.id,MenuItem:\\4})]"
+				}
+			]
+		}
+	]
+}

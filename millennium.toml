@@ -1,0 +1,30 @@
+[plugin]
+id = "steam_sorter"
+name = "Steam Sorter"
+version = "1.1.0"
+author = "Dmytro"
+description = "Custom numeric sort properties (rating, rank, ...) for the Steam library's \"Sort by\" menu."
+
+[backend]
+entry = "backend/main.lua"
+sources = ["backend/**/*.lua"]
+
+[assets]
+resources = ["backend/patches.json"]
+
+[frontend]
+entry = "frontend/index.tsx"
+
+[webkit]
+entry = "webview/preload.ts"
+
+[compiler]
+# "auto" installs the built .star straight into Millennium's plugins folder.
+output_path = "auto"
+
+[dev]
+auto_restart = true
+reload_steamui_when = "both"
+
+[patches]
+debug = true
