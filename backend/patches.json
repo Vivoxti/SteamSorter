@@ -58,7 +58,7 @@
 		{
 			"id": "game-list-sort-button",
 			"file": "\\bsp\\.js$",
-			"find": "\\(0,[\\w$]+\\.jsx\\)\\([\\w$.]+,\\{[^{]+?\"#GameList_View_SortByRecent\",className:\\(0,[\\w$.]+\\)\\([\\w$]+\\(\\)",
+			"find": "\\(0,[\\w$]+\\.jsx\\)\\([\\w$.]+,\\{[^{]+?\"#GameList_View_SortByRecent\"\\)?,className:\\(0,[\\w$.]+\\)\\([\\w$]+\\(\\)",
 			"transforms": [
 				{
 					"match": "^(\\(0,([\\w$]+)\\.jsx\\)\\(([\\w$.]+),.+\\(([\\w$]+)\\(\\))",
